@@ -23,7 +23,7 @@ function ignored(app, path) {
 
 // The index is a note: a name typed without ".md" would make a file Obsidian can't open or search.
 function indexNotePath(name, fallback) {
-  const v = String(name || "").trim().replace(/^\/+/, "");
+  const v = String(name || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
   if (!v || /\/$/.test(v)) return fallback;
   return /\.md$/i.test(v) ? v : `${v}.md`;
 }

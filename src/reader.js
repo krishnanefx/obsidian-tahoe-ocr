@@ -13,7 +13,7 @@ const MAX_READ_MB = 40; // the shared reader never reads anything larger
 function folderList(text) {
   return String(text || "")
     .split("\n")
-    .map((l) => l.trim().replace(/^\/+|\/+$/g, ""))
+    .map((l) => l.trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, ""))
     .filter(Boolean);
 }
 
