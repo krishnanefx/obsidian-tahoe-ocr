@@ -24,6 +24,11 @@ const DEFAULT_SETTINGS = {
   ocrRereadChanged: true,
 };
 
+// "1 image read, 1 with text"; "1,204 images read, 310 with text".
+function imagesReadNotice(read, withText) {
+  return `${read.toLocaleString()} ${read === 1 ? "image" : "images"} read, ${withText.toLocaleString()} with text`;
+}
+
 class TahoeOcrPlugin extends Plugin {
   async onload() {
     await loadNode();
@@ -44,7 +49,7 @@ class TahoeOcrPlugin extends Plugin {
         name: "Read text in all images again",
         callback: () => {
           const n = this.index().scanAll(true);
-          new Notice(n ? `Reading text in ${n} images…` : "No images to read");
+          new Notice(n ? `Reading text in ${n.toLocaleString()} ${n === 1 ? "image" : "images"}…` : "No images to read");
         },
       });
     }
@@ -59,7 +64,11 @@ class TahoeOcrPlugin extends Plugin {
           if (!(file instanceof TFile) || !this.isImageFile(file)) continue;
           const text = await this.index().textFor(file);
           if (!text) return new Notice(this.ocr.canRead ? "No text found in this image" : "Open this vault on your Mac to read new images");
-          await navigator.clipboard.writeText(text);
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            return new Notice("Couldn't copy to the clipboard");
+          }
           return new Notice("Text copied");
         }
         new Notice("No image on this line");
@@ -71,7 +80,7 @@ class TahoeOcrPlugin extends Plugin {
       callback: () => {
         const entries = Object.values(this.index().entries);
         const withText = entries.filter((e) => (e.text || "").trim()).length;
-        new Notice(`${entries.length.toLocaleString()} images read, ${withText.toLocaleString()} with text`);
+        new Notice(imagesReadNotice(entries.length, withText));
       },
     });
     this.addCommand({
@@ -126,8 +135,12 @@ class TahoeOcrPlugin extends Plugin {
             .onClick(async () => {
               const text = await this.ocr.textFor(file);
               if (!text) return new Notice(this.ocr.canRead ? "No text found in this image" : "Open this vault on your Mac to read new images");
-              await navigator.clipboard.writeText(text);
-              new Notice("Text copied");
+              try {
+                await navigator.clipboard.writeText(text);
+                new Notice("Text copied");
+              } catch {
+                new Notice("Couldn't copy to the clipboard");
+              }
             })
         );
       })
@@ -220,8 +233,9 @@ class TahoeOcrSettingTab extends PluginSettingTab {
       .addTextArea((t) => t.setPlaceholder("Attachments/Icons").setValue(s.ocrExcludeFolders).onChange(async (v) => ((s.ocrExcludeFolders = v), await save())));
     const count = Object.keys(this.plugin.index().entries).length;
     new Setting(containerEl).setName("Images read").setDesc(`${count.toLocaleString()} images so far.`);
-    containerEl.createDiv({ cls: "tahoe-source-link" }).createEl("a", { text: "Source, issues and ideas on GitHub", href: "https://github.com/krishnanefx/obsidian-tahoe-ocr" });
+    { const source = containerEl.createDiv({ cls: "tahoe-source-link" }); source.createEl("a", { text: "Source, issues and ideas on GitHub", href: "https://github.com/krishnanefx/obsidian-tahoe-ocr" }); source.appendText(". If it's useful to you, a star there helps others find it."); }
   }
 }
 
+export { imagesReadNotice };
 export default TahoeOcrPlugin;
