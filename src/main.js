@@ -232,7 +232,7 @@ class TahoeOcrSettingTab extends PluginSettingTab {
       .setDesc("One folder per line. Images inside are left out of background reading.")
       .addTextArea((t) => t.setPlaceholder("Attachments/Icons").setValue(s.ocrExcludeFolders).onChange(async (v) => ((s.ocrExcludeFolders = v), await save())));
     const count = Object.keys(this.plugin.index().entries).length;
-    new Setting(containerEl).setName("Images read").setDesc(`${count.toLocaleString()} images so far.`);
+    new Setting(containerEl).setName("Images read").setDesc(`${count.toLocaleString()} ${count === 1 ? "image" : "images"} so far.`);
     { const source = containerEl.createDiv({ cls: "tahoe-source-link" }); source.createEl("a", { text: "Source, issues and ideas on GitHub", href: "https://github.com/krishnanefx/obsidian-tahoe-ocr" }); source.appendText(". If it's useful to you, a star there helps others find it."); }
   }
 }
