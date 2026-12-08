@@ -69,7 +69,9 @@ function embedsOnLine(line, ch) {
   while ((m = re.exec(line))) {
     let target = m[1] || m[2] || "";
     try {
-      target = decodeURI(target.trim().replace(/^<|>$/g, ""));
+      // ![alt](path "title") and ![alt](<path with spaces> 'title'): the title isn't part of the path.
+      target = target.trim().replace(/^(.*?)\s+(?:"[^"]*"|'[^']*')$/, "$1");
+      target = decodeURI(target.replace(/^<|>$/g, ""));
     } catch {
       // keep it as typed
     }
