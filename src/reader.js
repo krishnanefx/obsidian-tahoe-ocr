@@ -64,7 +64,7 @@ class ReaderIndex extends OcrIndex {
 // The images a line of Markdown embeds, nearest to the cursor first.
 function embedsOnLine(line, ch) {
   const found = [];
-  const re = /!?\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]|!\[[^\]]*\]\(([^)]+)\)/g;
+  const re = /!?\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]|!\[[^\]]*\]\(((?:[^()]|\([^()]*\))+)\)/g; // the path may hold one level of parentheses: Screenshot%20(1).png
   let m;
   while ((m = re.exec(line))) {
     let target = m[1] || m[2] || "";
