@@ -71,10 +71,11 @@ function embedsOnLine(line, ch) {
     try {
       // ![alt](path "title") and ![alt](<path with spaces> 'title'): the title isn't part of the path.
       target = target.trim().replace(/^(.*?)\s+(?:"[^"]*"|'[^']*')$/, "$1");
-      target = decodeURI(target.replace(/^<|>$/g, ""));
+      target = target.replace(/^<|>$/g, "");
       if (!m[1]) target = target.replace(/\s+=\d*x?\d*$/, "").replace(/#.*$/, ""); // ![](a.png =200x100) and ![](a.png#center): a size or a heading isn't part of the path
+      target = decodeURI(target);
     } catch {
-      // keep it as typed
+      // a name with a bare % (50% off.png) can't be decoded: keep it as typed, without the <>
     }
     found.push({ target, distance: ch >= m.index && ch <= m.index + m[0].length ? 0 : Math.min(Math.abs(ch - m.index), Math.abs(ch - (m.index + m[0].length))) });
   }
