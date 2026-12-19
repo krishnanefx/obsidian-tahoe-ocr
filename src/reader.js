@@ -73,7 +73,7 @@ function embedsOnLine(line, ch) {
       target = target.trim().replace(/^(.*?)\s+(?:"[^"]*"|'[^']*')$/, "$1");
       target = target.replace(/^<|>$/g, "");
       if (!m[1]) target = target.replace(/\s+=\d*x?\d*$/, "").replace(/#.*$/, ""); // ![](a.png =200x100) and ![](a.png#center): a size or a heading isn't part of the path
-      target = decodeURI(target);
+      target = decodeURI(target).replace(/%23/gi, "#").replace(/%26/gi, "&");
     } catch {
       // a name with a bare % (50% off.png) can't be decoded: keep it as typed, without the <>
     }
