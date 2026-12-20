@@ -1,6 +1,6 @@
 {
   "name": "obsidian-tahoe-ocr",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "description": "Search the text in your images in Obsidian.",
   "private": true,
   "license": "MIT",
