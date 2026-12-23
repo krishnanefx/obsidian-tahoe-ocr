@@ -61,6 +61,16 @@ class ReaderIndex extends OcrIndex {
   }
 }
 
+// In an HTML attribute, &amp; stands for &: <img src="Q&amp;A.png"> is the file Q&A.png.
+function htmlText(text) {
+  const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+  return text.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|(amp|lt|gt|quot|apos));/g, (all, dec, hex, name) => {
+    if (name) return named[name];
+    const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : all;
+  });
+}
+
 // The images a line of Markdown embeds, nearest to the cursor first.
 function embedsOnLine(line, ch) {
   const found = [];
@@ -70,6 +80,7 @@ function embedsOnLine(line, ch) {
     let target = m[1] || m[2] || m[3] || m[4] || (m[5] || "").replace(/\/$/, "") || ""; // [[wikilink]], ![](markdown) or <img src="html">
     try {
       // ![alt](path "title") and ![alt](<path with spaces> 'title'): the title isn't part of the path.
+      if (m[3] || m[4] || m[5]) target = htmlText(target);
       target = target.trim().replace(/^(.*?)\s+(?:"[^"]*"|'[^']*')$/, "$1");
       target = target.replace(/^<|>$/g, "");
       if (!m[1]) target = target.replace(/\s+=\d*x?\d*$/, "").replace(/#.*$/, ""); // ![](a.png =200x100) and ![](a.png#center): a size or a heading isn't part of the path
