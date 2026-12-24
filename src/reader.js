@@ -83,6 +83,7 @@ function embedsOnLine(line, ch) {
       if (m[3] || m[4] || m[5]) target = htmlText(target);
       target = target.trim().replace(/^(.*?)\s+(?:"[^"]*"|'[^']*')$/, "$1");
       target = target.replace(/^<|>$/g, "");
+      if (m[2]) target = target.replace(/\\([!-/:-@[-`{-~])/g, "$1"); // ![](a\(1\).png): a backslash escapes the punctuation after it
       if (!m[1]) target = target.replace(/\s+=\d*x?\d*$/, "").replace(/#.*$/, ""); // ![](a.png =200x100) and ![](a.png#center): a size or a heading isn't part of the path
       target = decodeURIComponent(target); // %20, %23 (#), %26 (&), %3F (?), %2B (+), %2C (,) and the rest: all back to the real characters
     } catch {
