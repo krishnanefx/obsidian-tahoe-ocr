@@ -74,7 +74,7 @@ function htmlText(text) {
 // The images a line of Markdown embeds, nearest to the cursor first.
 function embedsOnLine(line, ch) {
   const found = [];
-  const re = /!?\[\[([^\]|#\\]+)\\?(?:[|#][^\]]*)?\]\]|!\[(?:[^[\]]|\[[^\]]*\])*\]\(((?:[^()]|\([^()]*\))+)\)|<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/gi; // the path may hold one level of parentheses: Screenshot%20(1).png
+  const re = /!?\[\[([^\]|#\\]+)\\?(?:[|#][^\]]*)?\]\]|!\[(?:[^[\]]|\[[^\]]*\])*\]\(((?:[^()]|\([^()]*\))+)\)|<img\b[^>]*?[\s"']src\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/gi; // the path may hold one level of parentheses: Screenshot%20(1).png
   let m;
   while ((m = re.exec(line))) {
     let target = m[1] || m[2] || m[3] || m[4] || (m[5] || "").replace(/\/$/, "") || ""; // [[wikilink]], ![](markdown) or <img src="html">
