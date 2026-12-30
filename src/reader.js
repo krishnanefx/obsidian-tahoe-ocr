@@ -74,10 +74,10 @@ function htmlText(text) {
 // The images a line of Markdown embeds, nearest to the cursor first.
 function embedsOnLine(line, ch) {
   const found = [];
-  const re = /!?\[\[([^\]|#\\]+)\\?(?:[|#][^\]]*)?\]\]|!\[(?:[^[\]]|\[[^\]]*\])*\]\(((?:[^()]|\([^()]*\))+)\)|<img\b[^>]*?[\s"']src\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))|<img\b(?![^>]*[\s"']src\s*=)[^>]*?\ssrcset\s*=\s*["']\s*([^\s"',]+)/gi; // the path may hold one level of parentheses: Screenshot%20(1).png
+  const re = /!?\[\[([^\]|#\\]+)\\?(?:[|#][^\]]*)?\]\]|!\[(?:[^[\]]|\[[^\]]*\])*\]\(((?:[^()]|\([^()]*\))+)\)|<img\b[^>]*?[\s"']src\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))|<img\b(?![^>]*[\s"']src\s*=)[^>]*?\s(?:srcset|data-srcset|data-src)\s*=\s*["']\s*([^\s"',]+)/gi; // the path may hold one level of parentheses: Screenshot%20(1).png
   let m;
   while ((m = re.exec(line))) {
-    let target = m[1] || m[2] || m[3] || m[4] || (m[5] || "").replace(/\/$/, "") || m[6] || ""; // [[wikilink]], ![](markdown), <img src="html"> or an <img> with only a srcset (its first image)
+    let target = m[1] || m[2] || m[3] || m[4] || (m[5] || "").replace(/\/$/, "") || m[6] || ""; // [[wikilink]], ![](markdown), <img src="html"> or an <img> with only a srcset or a lazy-loading data-src (its first image)
     try {
       // ![alt](path "title") and ![alt](<path with spaces> 'title'): the title isn't part of the path.
       if (m[3] || m[4] || m[5] || m[6]) target = htmlText(target);
